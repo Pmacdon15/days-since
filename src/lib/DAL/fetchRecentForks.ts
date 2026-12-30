@@ -1,7 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache'
 import type { Fork, RecentForksResult } from '../types/types'
-
-const PER_PAGE = 6
+import { RECENT_FORKS_PER_PAGE as PER_PAGE } from '../utils'
 
 export async function getRecentForks({
 	page = 1,
@@ -13,9 +12,7 @@ export async function getRecentForks({
 	cacheLife('hours')
 	try {
 		const response = await fetch(
-			`https://api.github.com/repos/microsoft/vscode/forks?sort=newest&per_page=${
-				PER_PAGE + 1
-			}&page=${page}`,
+			`https://api.github.com/repos/microsoft/vscode/forks?sort=newest&per_page=${PER_PAGE}&page=${page}`,
 			{
 				headers: {
 					Accept: 'application/vnd.github.v3+json',
@@ -29,10 +26,11 @@ export async function getRecentForks({
 		}
 
 		const forks: Fork[] = await response.json()
-		const hasNextPage = forks.length > PER_PAGE
-		const returnedForks = forks.slice(0, PER_PAGE)
+		// GitHub sends a Link header with rel="next" when another page exists
+		const hasNextPage =
+			response.headers.get('link')?.includes('rel="next"') ?? false
 
-		return { forks: returnedForks || [], page, hasNextPage }
+		return { forks: forks ?? [], page, hasNextPage }
 	} catch (error) {
 		console.error('Error fetching recent forks:', error)
 		return { forks: [], page: 1, hasNextPage: false }

@@ -4,17 +4,16 @@ import { RecentForks } from '@/components/RecentForks'
 import { getForkData } from '@/lib/DAL/fetchDaysSince'
 import { getRecentForks } from '@/lib/DAL/fetchRecentForks'
 
-export default async function Home(props: PageProps<'/'>) {
-	
+function parsePage(value: string | string[] | undefined): number {
+	const raw = Array.isArray(value) ? value[0] : value
+	const page = Number(raw ?? '1')
+	return Number.isInteger(page) && page >= 1 ? page : 1
+}
+
+export default function Home(props: PageProps<'/'>) {
 	const forkDataPromise = getForkData()
 	const recentForksPromise = props.searchParams.then((search) =>
-		getRecentForks({
-			page: Number(
-				Array.isArray(search.page)
-					? search.page[0]
-					: (search.page ?? '1'),
-			),
-		}),
+		getRecentForks({ page: parsePage(search.page) }),
 	)
 
 	return (
