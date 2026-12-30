@@ -2,22 +2,24 @@
 import { ChevronLeft, ChevronRight, GitFork } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { use } from 'react'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import type { RecentForksResult } from '@/lib/types/types'
-import { cn } from '@/lib/utils'
-import { use } from 'react'
+import { cn, RECENT_FORKS_PER_PAGE as PER_PAGE } from '@/lib/utils'
 
 function getOrdinalLabel(index: number, page: number): string {
-	const labels = [
-		'Most Recent',
-		'2nd Most Recent',
-		'3rd Most Recent',
-		'4th Most Recent',
-		'5th Most Recent',
-	]
-	const position = (page - 1) * 5 + index
-	return labels[position] || `${position + 1}th Most Recent`
+	const position = (page - 1) * PER_PAGE + index + 1
+	if (position === 1) return 'Most Recent'
+	const mod100 = position % 100
+	const mod10 = position % 10
+	let suffix = 'th'
+	if (mod100 < 11 || mod100 > 13) {
+		if (mod10 === 1) suffix = 'st'
+		else if (mod10 === 2) suffix = 'nd'
+		else if (mod10 === 3) suffix = 'rd'
+	}
+	return `${position}${suffix} Most Recent`
 }
 
 export function RecentForks({
